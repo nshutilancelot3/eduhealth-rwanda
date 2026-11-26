@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ t(unit.kind) }} · {{ loc(module, 'title') }}{% endblock %}
+{% block content %}
+<a class="btn ghost small" href="{{ url_for('module_view', module_id=module.id) }}">
+  {{ icon('arrow-left', 16) }} {{ t('back') }}</a>
+
+<h1>{{ t(unit.kind) }}</h1>
+<p class="muted">
+  {{ loc(module, 'title') }}
+  {% if unit.kind == 'posttest' %}
+    · {{ t('pass_mark') }} {{ module.pass_mark }}%
+    · {{ t('attempt') }} {{ state.attempts_used + 1 }}
+  {% endif %}
+</p>
+
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for q in questions %}
+    <fieldset class="card">
+      <legend>{{ loop.index }}. {{ loc(q, 'prompt') }}</legend>
+      {% for key in OPTION_KEYS %}
+        {% set text = loc(q, key) %}
+        {% if text %}
+          <label class="choice">
+            <input type="radio" name="q{{ q.id }}" value="{{ key }}"
+                   {{ 'checked' if chosen.get(q.id|string) == key }}>
+            <span><b>{{ key|upper }}</b> {{ text }}</span>
+          </label>
+        {% endif %}
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <button class="big">{{ icon('send') }} {{ t('submit') }}</button>
+</form>
+{% endblock %}

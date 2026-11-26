@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block content %}
+<div class="practice-flag">{{ icon('alert', 16) }} {{ t('practice_banner') }}</div>
+
+<section class="card score-card {{ 'pass' if correct else 'fail' }}">
+  {{ icon('check' if correct else 'x', 34) }}
+  <h1 style="margin-top:8px">{{ t('correct') if correct else t('not_correct') }}</h1>
+  <p>{{ t('would_you_report') }}
+    <strong>{{ t('yes_report') if decision else t('no_report') }}</strong></p>
+</section>
+
+<section class="card">
+  <h2>{{ icon('shield', 18) }} Why</h2>
+  <p>{{ loc(scenario, 'feedback') }}</p>
+</section>
+
+{% if message %}
+  <section class="card">
+    <h2>Your practice report</h2>
+    <p class="muted" style="white-space:pre-wrap">{{ message }}</p>
+    <div class="flash">{{ icon('lock', 18) }}<span>{{ t('practice_sent') }}</span></div>
+  </section>
+{% endif %}
+
+<a class="btn big" href="{{ url_for('practice') }}">{{ icon('arrow-left') }} {{ t('practice_title') }}</a>
+
+<div class="danger-note">{{ icon('alert', 18) }} {{ t('real_signal_note') }}</div>
+{% endblock %}

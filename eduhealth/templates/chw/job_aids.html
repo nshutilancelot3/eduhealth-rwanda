@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ t('job_aids') }}{% endblock %}
+{% block content %}
+<h1>{{ icon('aid', 24) }} {{ t('job_aids') }}</h1>
+<p class="muted">{{ t('saved_on_phone') }}</p>
+
+<section class="card flush">
+  <ul class="unit-list">
+    {% for a in aids %}
+      <li>
+        <a class="unit-row" href="{{ url_for('job_aid_view', aid_id=a.id) }}">
+          <span class="num">{{ icon('aid', 16) }}</span>
+          <span class="body">
+            <strong>{{ loc(a, 'title') }}</strong>
+            <span class="muted">{{ a.code }}</span>
+          </span>
+          {{ icon('arrow-right', 18) }}
+        </a>
+      </li>
+    {% else %}
+      <li style="padding:16px"><p class="muted">{{ t('nothing_yet') }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<div class="danger-note">{{ icon('alert', 18) }} {{ t('real_signal_note') }}</div>
+{% endblock %}

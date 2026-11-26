@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{# FR 12.2 / NFR 13 — content publications, pass-mark changes, role changes,
+   extra attempts granted and sync events. #}
+<h1>{{ icon('list', 24) }} Audit log</h1>
+<p class="muted">The last {{ rows|length }} events, newest first.</p>
+
+<section class="card">
+  <div class="scroll-x">
+    <table>
+      <thead><tr><th>When</th><th>Who</th><th>Event</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="muted">{{ r.at[:16]|replace('T', ' ') }}</td>
+            <td>{{ r.username or 'system' }}</td>
+            <td><span class="tag draft">{{ r.event }}</span></td>
+            <td>{{ r.detail }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4"><p class="muted">Nothing logged yet.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

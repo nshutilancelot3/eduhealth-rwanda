@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ code }} · {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>{{ icon('alert', 24) }} {{ code }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn big" href="{{ url_for('home') }}">{{ icon('arrow-left') }} {{ t('back') }}</a>
+</section>
+{% endblock %}

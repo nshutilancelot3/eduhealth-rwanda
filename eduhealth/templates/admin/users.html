@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+{# FR 12.1 — roles and cohorts. There is no sign-up anywhere in the product:
+   only RBC or a district administrator creates an account (Business Rules). #}
+<h1>{{ icon('users', 24) }} Accounts</h1>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Create an account</h2>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Full name <input name="full_name" required></label>
+      <label>Username <input name="username" autocapitalize="none" required></label>
+      <label>Password <input type="password" name="password" minlength="6" required></label>
+      <label>PIN for offline sign-in (4–6 digits, required for a CHW)
+        <input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6">
+      </label>
+      <label>Role
+        <select name="role" required>
+          {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Cadre (supervisors only)
+        <select name="cadre">
+          <option value="">—</option>
+          {% for key, label in CADRES.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>District
+        <input name="district" list="districts">
+        <datalist id="districts">
+          {% for d in DISTRICTS %}<option value="{{ d }}">{% endfor %}
+        </datalist>
+      </label>
+      <label>Sector <input name="sector"></label>
+      <label>Cohort
+        <select name="cohort_id">
+          <option value="">—</option>
+          {% for c in cohorts %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Language
+        <select name="language">
+          <option value="rw">Kinyarwanda</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <button class="big">{{ icon('plus') }} Create account</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>{{ users|length }} accounts</h2>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th>Name</th><th>Role</th><th>Cohort</th><th></th></tr></thead>
+        <tbody>
+          {% for u in users %}
+            <tr class="{{ 'off' if not u.active }}">
+              <td>
+                <strong>{{ u.full_name }}</strong>
+                <div class="muted">{{ u.username }}
+                  {% if u.pin_hash %}· {{ icon('lock', 13) }} PIN{% endif %}</div>
+              </td>
+              <td>
+                <span class="tag draft">{{ u.role }}</span>
+                {% if u.cadre %}<div class="muted">{{ CADRES.get(u.cadre, u.cadre) }}</div>{% endif %}
+              </td>
+              <td class="muted">{{ u.cohort or u.district or '—' }}</td>
+              <td>
+                {% if u.id != g.user.id %}
+                  <form method="post" action="{{ url_for('admin_toggle', user_id=u.id) }}" class="inline">
+                    <input type="hidden" name="csrf" value="{{ csrf }}">
+                    <button class="small {{ 'ghost' if u.active else '' }}">
+                      {{ 'Switch off' if u.active else 'Switch on' }}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

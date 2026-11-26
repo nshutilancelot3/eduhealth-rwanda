@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import ring, status %}
+{% block title %}{{ loc(module, 'title') }}{% endblock %}
+{% block content %}
+<a class="btn ghost small" href="{{ url_for('learn') }}">{{ icon('arrow-left', 16) }} {{ t('back') }}</a>
+
+<h1>{{ loc(module, 'title') }}</h1>
+<p class="muted">{{ loc(module, 'summary') }}</p>
+
+<div class="card" style="display:flex;align-items:center;gap:16px">
+  {{ ring(state.percent, state.state) }}
+  <div class="grow">
+    {{ status(state.state, t) }}
+    <div class="muted">
+      {{ t('pass_mark') }}: {{ module.pass_mark }}%
+      {% if state.post %} · {{ t('posttest') }}: {{ state.post.pct }}%{% endif %}
+    </div>
+    {# FR 2.2 — the size, and a warning before download if space is short.
+       ui.js fills in the real free space from navigator.storage. #}
+    <div class="muted" data-storage-check data-need-kb="{{ state.size_kb }}">
+      {{ icon('download', 14) }} {{ t('download_size') }}: ~{{ (state.size_kb / 1024)|round(1) }} MB
+    </div>
+  </div>
+</div>
+
+{% if state.post and state.post.passed and not state.checklist_complete %}
+  <div class="flash">{{ icon('clock', 18) }}<span>{{ t('cert_pending_checklist') }}</span></div>
+{% endif %}
+{% if state.certificate %}
+  <a class="btn big" href="{{ url_for('certificate_view', cert_id=state.certificate.id) }}">
+    {{ icon('award') }} {{ t('certificate') }}</a>
+{% endif %}
+
+{# Units in order: the pre-test first, the teaching units, the post-test last. #}
+<section class="card flush">
+  <ul class="unit-list">
+    {% for u in state.units %}
+      {% set p = state.progress.get(u.id) %}
+      {% if u.kind == 'unit' %}
+        {% set ustate = 'done' if (p and p.done) else ('in_progress' if p else 'not_started') %}
+        <li>
+          <a class="unit-row" data-state="{{ ustate }}" href="{{ url_for('unit_player', unit_id=u.id) }}">
+            <span class="num">{{ loop.index - 1 }}</span>
+            <span class="body">
+              <strong>{{ loc(u, 'title') }}</strong>
+              <span class="muted">{{ u.duration_min }} {{ t('minutes') }}
+                {% if p and not p.done %} · {{ t('continue_') }}{% endif %}</span>
+            </span>
+            {{ icon('arrow-right', 18) }}
+          </a>
+        </li>
+      {% else %}
+        {% set attempt = state.pre if u.kind == 'pretest' else state.post %}
+        {% set locked = (u.kind == 'posttest' and not state.pre) %}
+        <li>
+          <a class="unit-row test {{ 'locked' if locked }}"
+             data-state="{{ 'done' if attempt else 'not_started' }}"
+             href="{{ url_for('module_view', module_id=module.id) if locked else url_for('test_take', unit_id=u.id) }}">
+            <span class="num">{{ icon('check' if attempt else 'edit', 16) }}</span>
+            <span class="body">
+              <strong>{{ t(u.kind) }}</strong>
+              <span class="muted">
+                {% if locked %}{{ t('locked_pretest') }}
+                {% elif attempt %}{{ attempt.pct }}%
+                  {% if u.kind == 'posttest' %}
+                    <span class="tag {{ 'pass' if attempt.passed else 'fail' }}">
+                      {{ t('passed') if attempt.passed else t('not_passed') }}</span>
+                  {% endif %}
+                {% else %}{{ u.duration_min }} {{ t('minutes') }}{% endif %}
+              </span>
+            </span>
+            {% if not locked %}{{ icon('arrow-right', 18) }}{% endif %}
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</section>
+
+{% if state.posttest and state.post and not state.post.passed %}
+  <div class="flash">{{ icon('alert', 18) }}<span>
+    {{ t('review_first') }}
+    {% if state.attempts_left %}({{ state.attempts_left }} {{ t('attempt')|lower }}){% else %}{{ t('no_attempts_left') }}{% endif %}
+  </span></div>
+{% endif %}
+{% endblock %}

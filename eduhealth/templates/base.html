@@ -1,0 +1,92 @@
+{% from '_icons.html' import icon %}
+<!doctype html>
+<html lang="{{ 'rw' if lang == 'rw' else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e6b61">
+  <title>{% block title %}{{ t('app_name') }}{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{# CHWs get a phone-width column with a bottom bar. The console, studio and
+   admin screens are used in a desktop browser too, so they get the wide one. #}
+<div class="app {{ 'wide' if g.user and g.user.role != 'chw' }}">
+
+  <header class="top">
+    <a class="brand" href="{{ url_for('home') }}">
+      {{ icon('shield', 22) }}
+      <span>EduHealth<small>{{ t('tagline') }}</small></span>
+    </a>
+    <nav>
+      {# sync.js inserts the connection indicator here #}
+      <a class="pill" href="{{ url_for('set_lang', code='en' if lang == 'rw' else 'rw') }}"
+         title="{{ t('language') }}">{{ icon('globe', 18) }} {{ t('language') }}</a>
+      {% if g.user %}
+        <form method="post" action="{{ url_for('logout') }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="pill">{{ t('sign_out') }}</button>
+        </form>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if g.user and g.user.role != 'chw' %}
+    <nav class="tabs">
+      {% if g.user.role in ('supervisor', 'trainer') %}
+        <a href="{{ url_for('console') }}" class="{{ 'on' if request.endpoint == 'console' }}">{{ icon('users') }} Cohort</a>
+        <a href="{{ url_for('console_reports') }}" class="{{ 'on' if request.endpoint == 'console_reports' }}">{{ icon('chart') }} Reports</a>
+        <a href="{{ url_for('job_aids') }}" class="{{ 'on' if request.endpoint in ('job_aids', 'job_aid_view') }}">{{ icon('aid') }} Job aids</a>
+      {% elif g.user.role == 'maintainer' %}
+        <a href="{{ url_for('studio') }}" class="{{ 'on' if request.endpoint in ('studio', 'studio_unit') }}">{{ icon('edit') }} Content</a>
+        <a href="{{ url_for('studio_feedback') }}" class="{{ 'on' if request.endpoint == 'studio_feedback' }}">{{ icon('list') }} Feedback</a>
+        <a href="{{ url_for('job_aids') }}" class="{{ 'on' if request.endpoint in ('job_aids', 'job_aid_view') }}">{{ icon('aid') }} Job aids</a>
+      {% elif g.user.role == 'admin' %}
+        <a href="{{ url_for('admin_users') }}" class="{{ 'on' if request.endpoint == 'admin_users' }}">{{ icon('users') }} Accounts</a>
+        <a href="{{ url_for('admin_cohorts') }}" class="{{ 'on' if request.endpoint == 'admin_cohorts' }}">{{ icon('learn') }} Cohorts</a>
+        <a href="{{ url_for('admin_passmarks') }}" class="{{ 'on' if request.endpoint == 'admin_passmarks' }}">{{ icon('check') }} Pass marks</a>
+        <a href="{{ url_for('studio') }}" class="{{ 'on' if request.endpoint in ('studio', 'studio_unit') }}">{{ icon('shield') }} TWG</a>
+        <a href="{{ url_for('console') }}" class="{{ 'on' if request.endpoint == 'console' }}">{{ icon('chart') }} Cohort</a>
+        <a href="{{ url_for('admin_log') }}" class="{{ 'on' if request.endpoint == 'admin_log' }}">{{ icon('list') }} Audit log</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+  <main>
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ cat }}">
+        {{ icon('alert' if cat == 'error' else 'check', 18) }}<span>{{ msg }}</span>
+      </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if not (g.user and g.user.role == 'chw') %}
+    <footer class="foot">{{ icon('wifi-off', 16) }} {{ t('tagline') }}</footer>
+  {% endif %}
+
+  {# FR 1.3: the CHW's four destinations, always reachable in one tap. #}
+  {% if g.user and g.user.role == 'chw' %}
+    <nav class="bottom">
+      <a href="{{ url_for('learn') }}" class="{{ 'on' if request.endpoint in ('learn', 'module_view', 'unit_player', 'unit_done', 'test_take') }}">
+        {{ icon('learn', 23) }} {{ t('learn') }}</a>
+      <a href="{{ url_for('job_aids') }}" class="{{ 'on' if request.endpoint in ('job_aids', 'job_aid_view') }}">
+        {{ icon('aid', 23) }} {{ t('job_aids') }}</a>
+      <a href="{{ url_for('practice') }}" class="{{ 'on' if request.endpoint in ('practice', 'practice_scenario') }}">
+        {{ icon('practice', 23) }} {{ t('practice') }}</a>
+      <a href="{{ url_for('me') }}" class="{{ 'on' if request.endpoint in ('me', 'certificate_view') }}">
+        {{ icon('me', 23) }} {{ t('me') }}</a>
+    </nav>
+  {% endif %}
+</div>
+
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+{% if g.user %}
+<script src="{{ url_for('static', filename='js/db.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sync.js') }}"></script>
+{% endif %}
+</body>
+</html>

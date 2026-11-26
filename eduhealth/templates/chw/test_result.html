@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ t('your_score') }}{% endblock %}
+{% block content %}
+{% set is_post = unit.kind == 'posttest' %}
+{% set good = attempt.passed if is_post else attempt.pct >= 50 %}
+
+<section class="card score-card {{ 'pass' if good else 'fail' }}">
+  <p>{{ t('your_score') }}</p>
+  <div class="big-score">{{ attempt.score }} / {{ attempt.total }}</div>
+  <div class="pct">{{ attempt.pct }}%</div>
+  {% if is_post %}
+    <p>{{ t('pass_mark') }} {{ attempt.pass_mark }}% —
+      <strong>{{ t('passed') if attempt.passed else t('not_passed') }}</strong></p>
+  {% else %}
+    <p class="muted">{{ t('pretest_done') }}</p>
+  {% endif %}
+</section>
+
+{% if attempt.sync_status == 'PENDING' %}
+  <div class="flash">{{ icon('sync', 18) }}<span>{{ t('saved_on_phone') }}</span></div>
+{% endif %}
+
+{% if is_post and attempt.passed and not state.checklist_complete %}
+  <div class="flash">{{ icon('clock', 18) }}<span>{{ t('cert_pending_checklist') }}</span></div>
+{% endif %}
+{% if state.certificate %}
+  <a class="btn big" href="{{ url_for('certificate_view', cert_id=state.certificate.id) }}">
+    {{ icon('award') }} {{ t('certificate') }}</a>
+{% endif %}
+
+{# FR 4.4 — a CHW below the pass mark reviews the flagged questions before the
+   next attempt, rather than simply guessing again. #}
+{% for q in questions %}
+  {% set mine = answers.get(q.id|string) %}
+  {% set right = mine == q.correct %}
+  <div class="card review {{ 'ok' if right else 'bad' }}">
+    <strong>{{ loop.index }}. {{ loc(q, 'prompt') }}</strong>
+    <div class="muted">
+      {{ icon('check' if right else 'x', 16) }}
+      {{ t('correct') if right else t('not_correct') }} —
+      {{ t('right_answer') }}: <b>{{ q.correct|upper }}</b> {{ loc(q, q.correct) }}
+    </div>
+    {% if loc(q, 'feedback') %}<p class="muted" style="margin-top:8px">{{ loc(q, 'feedback') }}</p>{% endif %}
+  </div>
+{% endfor %}
+
+{% if is_post and not attempt.passed %}
+  {% if state.attempts_left > 0 %}
+    <a class="btn big" href="{{ url_for('test_take', unit_id=unit.id) }}">
+      {{ icon('replay') }} {{ t('retake') }} ({{ state.attempts_left }})</a>
+  {% else %}
+    <div class="flash error">{{ icon('alert', 18) }}<span>{{ t('no_attempts_left') }}</span></div>
+  {% endif %}
+{% endif %}
+
+<a class="btn ghost big" href="{{ url_for('module_view', module_id=module.id) }}">
+  {{ icon('arrow-left') }} {{ loc(module, 'title') }}</a>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Cohorts{% endblock %}
+{% block content %}
+{# FR 12.1 — CHWs are grouped by district and health centre, which is what
+   decides who a supervisor can see (Security Requirements). #}
+<h1>{{ icon('learn', 24) }} Cohorts</h1>
+
+<div class="grid2">
+  <section class="card">
+    <h2>New cohort</h2>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Name <input name="name" required placeholder="Rubavu — Nyamyumba HC"></label>
+      <label>District
+        <input name="district" list="districts" required>
+        <datalist id="districts">
+          {% for d in DISTRICTS %}<option value="{{ d }}">{% endfor %}
+        </datalist>
+      </label>
+      <label>Health centre <input name="health_centre"></label>
+      <button class="big">{{ icon('plus') }} Create cohort</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>{{ cohorts|length }} cohorts</h2>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th>Name</th><th>District</th><th>Health centre</th><th>Members</th></tr></thead>
+        <tbody>
+          {% for c in cohorts %}
+            <tr>
+              <td><strong>{{ c.name }}</strong></td>
+              <td>{{ c.district }}</td>
+              <td class="muted">{{ c.health_centre or '—' }}</td>
+              <td>{{ c.members }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4"><p class="muted">No cohorts yet.</p></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

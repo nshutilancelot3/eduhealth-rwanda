@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ t('practice_title') }}{% endblock %}
+{% block content %}
+<div class="practice-flag">{{ icon('alert', 16) }} {{ t('practice_banner') }}</div>
+
+<h1>{{ t('practice_title') }}</h1>
+<p class="muted">
+  Decide whether each situation is a reportable One Health signal, then write
+  the report as you would really send it. Nothing is transmitted.
+</p>
+
+<section class="card flush">
+  <ul class="unit-list">
+    {% for s in scenarios %}
+      {% set r = done.get(s.id) %}
+      <li>
+        <a class="unit-row" data-state="{{ 'done' if r else 'not_started' }}"
+           href="{{ url_for('practice_scenario', scenario_id=s.id) }}">
+          <span class="num">{{ icon('check' if r and r.correct else 'practice', 16) }}</span>
+          <span class="body">
+            <strong>{{ loc(s, 'title') }}</strong>
+            <span class="muted">{{ s.code }}
+              {% if r %} · <span class="tag {{ 'pass' if r.correct else 'fail' }}">
+                {{ t('correct') if r.correct else t('not_correct') }}</span>{% endif %}
+            </span>
+          </span>
+          {{ icon('arrow-right', 18) }}
+        </a>
+      </li>
+    {% else %}
+      <li style="padding:16px"><p class="muted">{{ t('nothing_yet') }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<div class="danger-note">{{ icon('alert', 18) }} {{ t('real_signal_note') }}</div>
+{% endblock %}

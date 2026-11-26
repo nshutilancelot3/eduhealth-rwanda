@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Content Studio{% endblock %}
+{% block content %}
+<h1>{{ icon('edit', 24) }} Content Studio</h1>
+<p class="muted">
+  RBC owns this content after handover. Edits are staged, not applied: the live
+  units keep serving the version the One Health TWG approved until the TWG
+  approves the new one (FR 10.2, FR 10.3).
+</p>
+
+{# The TWG validation queue. Only an administrator — standing in for the RBC
+   One Health TWG — can approve or return a version. #}
+<section class="card">
+  <h2>{{ icon('shield', 18) }} TWG validation queue
+    <span class="tag {{ 'in_review' if queue else 'draft' }}">{{ queue|length }}</span></h2>
+
+  {% if not queue %}
+    <p class="muted">Nothing is waiting for validation.</p>
+  {% endif %}
+
+  {% for v in queue %}
+    <div class="row">
+      <div class="grow">
+        <strong>{{ v.code }} · {{ v.title_en }}</strong>
+        <div class="muted">
+          Version {{ v.version }} · submitted {{ v.at[:10] }}
+          {% if v.note %}<br>“{{ v.note }}”{% endif %}
+        </div>
+      </div>
+      {% if g.user.role == 'admin' %}
+        <div class="actions">
+          <form method="post" action="{{ url_for('studio_validate', version_id=v.id, action='approve') }}" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="small">{{ icon('check', 16) }} Approve</button>
+          </form>
+          <form method="post" action="{{ url_for('studio_validate', version_id=v.id, action='return') }}" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="comment" value="Returned for revision">
+            <button class="small ghost">{{ icon('arrow-left', 16) }} Return</button>
+          </form>
+        </div>
+      {% else %}
+        <span class="tag in_review">Awaiting TWG</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+{% for r in rows %}
+  <section class="card">
+    <h2>{{ r.module.code }} — {{ r.module.title_en }}
+      <span class="tag {{ r.module.status }}">{{ r.module.status }}</span></h2>
+    <p class="muted">{{ r.module.title_rw }} · pass mark {{ r.module.pass_mark }}%</p>
+
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th>#</th><th>Unit</th><th>Kind</th><th>Version</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for u in r.units %}
+            <tr>
+              <td>{{ u.position }}</td>
+              <td><strong>{{ u.title_en }}</strong><div class="muted">{{ u.title_rw }}</div></td>
+              <td class="muted">{{ u.kind }}</td>
+              <td>v{{ u.version }}</td>
+              <td><span class="tag {{ u.status }}">{{ u.status }}</span></td>
+              <td>
+                <div class="actions">
+                  {% if u.kind == 'unit' %}
+                    <a class="btn small ghost" href="{{ url_for('studio_unit', unit_id=u.id) }}">{{ icon('edit', 15) }} Edit</a>
+                  {% endif %}
+                  <a class="btn small quiet" href="{{ url_for('studio_versions', unit_id=u.id) }}">History</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endfor %}
+{% endblock %}

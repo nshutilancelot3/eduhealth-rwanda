@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block content %}
+<section class="card center">
+  <h1>{{ icon('check', 26) }} {{ t('unit_done') }}</h1>
+  <p class="muted">{{ loc(unit, 'title') }}</p>
+</section>
+
+{% if not given %}
+  {# FR 11.1 — one rating and an optional comment, straight after the unit,
+     while the CHW still remembers what was confusing. Works offline. #}
+  <form class="card" method="post" action="{{ url_for('unit_feedback', unit_id=unit.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>{{ t('how_was_unit') }}</h2>
+    <div class="actions" style="margin-bottom:14px">
+      <button name="rating" value="3" class="ghost">{{ icon('check', 18) }} Easy</button>
+      <button name="rating" value="2" class="ghost">OK</button>
+      <button name="rating" value="1" class="ghost">{{ icon('alert', 18) }} Hard</button>
+    </div>
+    <label>{{ t('feedback_comment') }}
+      <textarea name="comment" rows="3" maxlength="500"></textarea>
+    </label>
+    <a class="btn quiet small" href="{{ url_for('module_view', module_id=module.id) }}">{{ t('skip') }}</a>
+  </form>
+{% endif %}
+
+<a class="btn big" href="{{ url_for('module_view', module_id=module.id) }}">
+  {{ icon('arrow-right') }} {{ loc(module, 'title') }}</a>
+{% endblock %}

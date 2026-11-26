@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon, art %}
+{% block title %}{{ loc(scenario, 'title') }}{% endblock %}
+{% block content %}
+{# FR 7.1, FR 7.2 — a scenario, a decision, and a report composed in the
+   national format. FR 7.3: the practice label is permanent and no code path
+   sends any of this anywhere. #}
+<div class="practice-flag">{{ icon('alert', 16) }} {{ t('practice_banner') }}</div>
+
+<a class="btn ghost small" href="{{ url_for('practice') }}">{{ icon('arrow-left', 16) }} {{ t('back') }}</a>
+
+<h1>{{ loc(scenario, 'title') }}</h1>
+
+<section class="card player">
+  <div class="art">{{ art('report') }}</div>
+  <div class="body"><p>{{ loc(scenario, 'signal') }}</p></div>
+</section>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <fieldset>
+    <legend>{{ t('would_you_report') }}</legend>
+    <label class="choice">
+      <input type="radio" name="decision" value="yes" required>
+      <span>{{ t('yes_report') }}</span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="decision" value="no">
+      <span>{{ t('no_report') }}</span>
+    </label>
+  </fieldset>
+
+  <label>Channel
+    <select name="channel">
+      <option value="human">Health centre supervisor / SMS event report</option>
+      <option value="animal">Sector animal resources officer</option>
+      <option value="routine">Routine monthly report</option>
+    </select>
+  </label>
+
+  {# The five parts of a report, taught in M1 unit 3. #}
+  <label>{{ t('compose_practice') }}
+    <textarea name="message" rows="5" maxlength="600"
+              placeholder="Who or what · how many · where exactly · when it started · what you saw"></textarea>
+  </label>
+
+  <button class="big">{{ icon('send') }} {{ t('compose_practice') }}</button>
+</form>
+
+<div class="danger-note">{{ icon('alert', 18) }} {{ t('real_signal_note') }}</div>
+{% endblock %}

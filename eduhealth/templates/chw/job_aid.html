@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ loc(aid, 'title') }}{% endblock %}
+{% block content %}
+<a class="btn ghost small" href="{{ url_for('job_aids') }}">{{ icon('arrow-left', 16) }} {{ t('back') }}</a>
+
+<h1>{{ loc(aid, 'title') }}</h1>
+
+<section class="card">
+  <div class="aid-body">{{ loc(aid, 'body') }}</div>
+</section>
+
+{# FR 6.2 — the print-ready A4 version, sized to be laminated. #}
+<a class="btn big" href="{{ url_for('job_aid_print', aid_id=aid.id) }}" target="_blank" rel="noopener">
+  {{ icon('print') }} Print-ready A4</a>
+{% endblock %}

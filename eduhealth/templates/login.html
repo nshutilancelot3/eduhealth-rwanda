@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ icon('shield', 24) }} {{ t('app_name') }}</h1>
+  <p class="muted">{{ t('tagline') }}</p>
+
+  {% if error %}<div class="flash error">{{ icon('alert', 18) }}<span>{{ error }}</span></div>{% endif %}
+
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ t('username') }}
+      <input name="username" autocomplete="username" autocapitalize="none"
+             autocorrect="off" required autofocus>
+    </label>
+    <label>{{ t('password') }}
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="big">{{ icon('arrow-right') }} {{ t('sign_in') }}</button>
+  </form>
+
+  {% if session.get('pin_user') %}
+    <a class="btn ghost big" href="{{ url_for('pin_login') }}">{{ icon('lock') }} {{ t('sign_in_pin') }}</a>
+  {% endif %}
+
+  <p class="muted">{{ t('no_self_register') }}</p>
+</section>
+{% endblock %}

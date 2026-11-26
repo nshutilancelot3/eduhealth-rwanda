@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import ring, status %}
+{% block title %}{{ t('my_progress') }}{% endblock %}
+{% block content %}
+<h1>{{ icon('me', 24) }} {{ t('my_progress') }}</h1>
+<p class="muted">{{ g.user.full_name }} · {{ g.user.district }}{% if g.user.sector %} / {{ g.user.sector }}{% endif %}</p>
+
+<div class="stats">
+  <div class="stat"><span>{{ states|selectattr('state', 'equalto', 'done')|list|length }}</span>{{ t('modules_done') }}</div>
+  <div class="stat"><span>{{ avg if avg is not none else '—' }}{% if avg is not none %}%{% endif %}</span>{{ t('average') }}</div>
+  <div class="stat"><span>{{ certificates|length }}</span>{{ t('certificates') }}</div>
+</div>
+
+{# FR 8.5 — how many records are waiting, and when the last sync succeeded.
+   sync.js fills in the live figures; these are the server's view. #}
+<section class="card">
+  <div class="row">
+    <div class="grow"><strong>{{ t('waiting_to_sync') }}</strong>
+      <div class="muted" data-last-sync>{{ t('last_sync') }}: —</div></div>
+    <span class="tag {{ 'pending' if pending else 'synced' }}">{{ pending }}</span>
+  </div>
+  <button type="button" class="ghost small" data-sync-now>{{ icon('sync', 18) }} {{ t('sync_now') }}</button>
+</section>
+
+<h2>{{ t('modules') }}</h2>
+{% for s in states %}
+  <a class="module-card" data-state="{{ s.state }}" href="{{ url_for('module_view', module_id=s.module.id) }}">
+    {{ ring(s.percent, s.state) }}
+    <span class="body">
+      <span class="code">{{ s.module.code }}</span>
+      <strong>{{ loc(s.module, 'title') }}</strong>
+      {{ status(s.state, t) }}
+      {% if s.post %} · <span class="muted">{{ s.post.pct }}%</span>{% endif %}
+    </span>
+  </a>
+{% endfor %}
+
+{% if certificates %}
+  <h2>{{ t('certificates') }}</h2>
+  <section class="card flush">
+    <ul class="unit-list">
+      {% for c in certificates %}
+        <li>
+          <a class="unit-row" href="{{ url_for('certificate_view', cert_id=c.id) }}">
+            <span class="num">{{ icon('award', 16) }}</span>
+            <span class="body">
+              <strong>{{ loc(c, 'title') }}</strong>
+              <span class="muted">{{ c.serial }} ·
+                {% if c.confirmed_at %}{{ t('cert_confirmed') }}{% else %}{{ t('cert_awaiting') }}{% endif %}
+              </span>
+            </span>
+            {{ icon('arrow-right', 18) }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if attempts %}
+  <h2>{{ t('attempt') }}</h2>
+  <section class="card">
+    {% for a in attempts %}
+      <div class="row">
+        <div class="grow">
+          <strong>{{ a.code }} · {{ t(a.kind) }}</strong>
+          <div class="muted">{{ a.submitted_at[:10] }}
+            {% if a.sync_status == 'PENDING' %}<span class="tag pending">{{ t('waiting_to_sync') }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="bar {{ 'pass' if a.passed else '' }}"><div style="width:{{ a.pct }}%"></div></div>
+        <b>{{ a.pct }}%</b>
+      </div>
+    {% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

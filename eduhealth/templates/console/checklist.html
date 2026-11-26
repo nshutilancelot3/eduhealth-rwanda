@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Checklist · {{ chw.full_name }}{% endblock %}
+{% block content %}
+{# FR 5.1 — one item at a time, marked done or not done during a face-to-face
+   session, offline. FR 5.2 links the record to the CHW, the observer, the
+   module and the date. #}
+<a class="btn ghost small" href="{{ url_for('console_chw', chw_id=chw.id) }}">
+  {{ icon('arrow-left', 16) }} {{ chw.full_name }}</a>
+
+<h1>{{ icon('check', 24) }} Skills checklist</h1>
+<p class="muted">
+  {{ chw.full_name }} · {{ module.code }} — {{ loc(module, 'title') }}<br>
+  Observed by {{ g.user.full_name }}
+  {% if record %} · last recorded {{ record.observed_at[:10] }}{% endif %}
+</p>
+
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="card">
+    {% for item in items %}
+      <label class="choice">
+        <input type="checkbox" name="i{{ item.id }}" value="1"
+               {{ 'checked' if marked.get(item.id|string) }}>
+        <span>
+          <strong>{{ loc(item, 'text') }}</strong>
+          <span class="muted" style="display:block;font-size:.85rem">{{ item.text_en }}</span>
+        </span>
+      </label>
+    {% else %}
+      <p class="muted">This module has no checklist items.</p>
+    {% endfor %}
+  </section>
+
+  <p class="muted">
+    A certificate is issued only when every item is marked and the post-test is
+    at or above the pass mark (FR 4.5).
+  </p>
+
+  <button class="big">{{ icon('send') }} Save checklist</button>
+</form>
+{% endblock %}

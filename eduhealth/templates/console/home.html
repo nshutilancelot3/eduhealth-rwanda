@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Cohort{% endblock %}
+{% block content %}
+{# FR 9.1, FR 9.2 — each CHW's module status and scores, with anyone below the
+   pass mark or not started flagged. A supervisor's first question is always
+   "who needs me today", so the flag sorts to the top of the eye, not the page. #}
+<h1>{{ icon('users', 24) }} Cohort</h1>
+<p class="muted">
+  {{ g.user.full_name }}
+  {% if g.user.cadre %}· {{ CADRES.get(g.user.cadre, g.user.cadre) }}{% endif %}
+  · {{ rows|length }} CHW{{ '' if rows|length == 1 else 's' }}
+</p>
+
+<div class="stats">
+  <div class="stat"><span>{{ rows|length }}</span>CHWs</div>
+  <div class="stat"><span>{{ rows|selectattr('flag')|list|length }}</span>Need follow-up</div>
+  <div class="stat"><span>{{ rows|sum(attribute='done') }}</span>Modules done</div>
+</div>
+
+<section class="card">
+  <div class="scroll-x">
+    <table>
+      <thead>
+        <tr>
+          <th>CHW</th>
+          {% for m in modules %}<th>{{ m.code }}</th>{% endfor %}
+          <th>Avg</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr class="{{ 'flagged' if r.flag }}">
+            <td>
+              <strong>{{ r.chw.full_name }}</strong>
+              <div class="muted">{{ r.chw.district }}{% if r.chw.sector %} / {{ r.chw.sector }}{% endif %}</div>
+            </td>
+            {% for s in r.states %}
+              <td>
+                {% if s.post %}
+                  <span class="tag {{ 'pass' if s.post.passed else 'fail' }}">{{ s.post.pct }}%</span>
+                {% elif s.state == 'in_progress' %}
+                  <span class="status in_progress">{{ s.percent }}%</span>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td><strong>{{ (r.avg ~ '%') if r.avg is not none else '—' }}</strong></td>
+            <td>
+              <a class="btn small ghost" href="{{ url_for('console_chw', chw_id=r.chw.id) }}">Open</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ modules|length + 3 }}"><p class="muted">No CHWs in your cohort yet.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<a class="btn ghost" href="{{ url_for('console_reports') }}">{{ icon('chart') }} Reports and exports</a>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import ring, status, pending_note %}
+{% block content %}
+<h1>{{ t('hello') }}, {{ g.user.full_name.split()[0] }}</h1>
+
+{{ pending_note(pending, t) }}
+
+{# The four modules as large illustrated cards, each showing a progress ring and
+   whether it is on the phone (SRS 3.1). #}
+<div class="modules">
+  {% for s in states %}
+    {% set m = s.module %}
+    <a class="module-card" data-state="{{ s.state }}" href="{{ url_for('module_view', module_id=m.id) }}">
+      {{ ring(s.percent, s.state) }}
+      <span class="body">
+        <span class="code">{{ m.code }} · {{ s.teaching|length }} {{ t('units')|lower }}</span>
+        <strong>{{ loc(m, 'title') }}</strong>
+        {{ status(s.state, t) }}
+        {% if s.certificate %}
+          <span class="status done"> · {{ icon('award', 15) }} {{ t('certificate') }}</span>
+        {% endif %}
+      </span>
+      {{ icon('arrow-right', 20) }}
+    </a>
+  {% else %}
+    <p class="muted">{{ t('nothing_yet') }}</p>
+  {% endfor %}
+</div>
+
+<p class="muted">{{ t('saved_on_phone') }}</p>
+{% endblock %}

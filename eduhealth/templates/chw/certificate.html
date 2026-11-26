@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ t('certificate') }} · {{ cert.serial }}{% endblock %}
+{% block content %}
+<a class="btn ghost small no-print" href="{{ url_for('me') }}">{{ icon('arrow-left', 16) }} {{ t('back') }}</a>
+
+{# FR 4.5 — issued only once the post-test is at or above the pass mark and the
+   skills checklist is complete. e-Ubumenyi remains the system of record, so the
+   certificate shows plainly whether that confirmation has come back yet. #}
+<section class="certificate">
+  <div class="seal">{{ icon('award', 30) }}</div>
+  <h1>{{ t('certificate') }}</h1>
+  <p class="muted">EduHealth Rwanda · One Health</p>
+
+  <div class="name">{{ cert.full_name }}</div>
+  <p class="muted">{{ cert.district }}</p>
+
+  <p style="margin-top:18px">{{ cert.code }} — <strong>{{ loc(cert, 'title') }}</strong></p>
+  <p class="muted">{{ t('your_score') }}: {{ cert.pct }}% · {{ cert.issued_at[:10] }}</p>
+
+  <p>
+    {% if cert.confirmed_at %}
+      <span class="tag synced">{{ t('cert_confirmed') }}</span>
+    {% else %}
+      <span class="tag pending">{{ t('cert_awaiting') }}</span>
+    {% endif %}
+  </p>
+
+  <div class="serial">{{ cert.serial }}</div>
+</section>
+
+<button type="button" class="big no-print" onclick="window.print()">{{ icon('print') }} Print</button>
+{% endblock %}

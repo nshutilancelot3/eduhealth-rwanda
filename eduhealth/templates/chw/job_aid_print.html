@@ -1,0 +1,43 @@
+{# FR 6.2 / SRS 3.2 — a laminatable A4 job aid.
+
+   Rendered with a print stylesheet rather than generated as a PDF: it needs no
+   extra dependency, it prints identically from a phone or a laptop, and
+   "Save as PDF" in the browser's print dialogue produces the PDF file. Both
+   languages are on the one sheet so a laminated card serves either reader. #}
+<!doctype html>
+<html lang="{{ 'rw' if lang == 'rw' else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ loc(aid, 'title') }} — EduHealth Rwanda</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <main>
+    <div class="no-print" style="margin-bottom:16px">
+      <button onclick="window.print()" class="big">Print this sheet</button>
+      <a class="btn ghost small" href="{{ url_for('job_aid_view', aid_id=aid.id) }}">Back</a>
+    </div>
+
+    <div class="print-head">
+      <strong>EduHealth Rwanda · {{ aid.code }}</strong>
+      <h1 style="margin:4px 0 0">{{ aid.title_rw }}</h1>
+      <div class="muted">{{ aid.title_en }}</div>
+    </div>
+
+    <div class="aid-body">{{ aid.body_rw }}</div>
+
+    <hr style="margin:10mm 0;border:0;border-top:1pt solid #000">
+
+    <div class="print-head"><strong>English source</strong></div>
+    <div class="aid-body">{{ aid.body_en }}</div>
+
+    <p class="muted" style="margin-top:8mm">
+      Rwanda Biomedical Centre · One Health · Content valid only in the version
+      approved by the RBC One Health Technical Working Group.
+    </p>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Pass marks{% endblock %}
+{% block content %}
+{# FR 4.3 — only an RBC administrator sets a module's pass mark, and the app
+   applies the latest synced value. Every change goes to the audit log. #}
+<h1>{{ icon('check', 24) }} Pass marks and retakes</h1>
+<p class="muted">
+  Only an RBC administrator can change these. A phone applies the latest value
+  it has synced, so a change reaches CHWs on their next connection (FR 4.3, FR 8.3).
+</p>
+
+{% for m in modules %}
+  <section class="card">
+    <h2>{{ m.code }} — {{ m.title_en }}</h2>
+    <p class="muted">{{ m.title_rw }}</p>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="module_id" value="{{ m.id }}">
+      <div class="lang-split">
+        <label>Pass mark (%)
+          <input name="pass_mark" type="number" min="1" max="100" value="{{ m.pass_mark }}" required>
+        </label>
+        <label>Post-test attempts allowed
+          <input name="max_attempts" type="number" min="1" max="10" value="{{ m.max_attempts }}" required>
+        </label>
+      </div>
+      <button>{{ icon('check', 18) }} Save</button>
+    </form>
+  </section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Edit · {{ unit.title_en }}{% endblock %}
+{% block content %}
+{# FR 10.1 — side-by-side Kinyarwanda and English. A unit cannot be published
+   unless both exist (Business Rules), so the form refuses to submit without
+   both rather than discovering it at publish time. #}
+<a class="btn ghost small" href="{{ url_for('studio') }}">{{ icon('arrow-left', 16) }} Content Studio</a>
+
+<h1>{{ unit.title_en }}</h1>
+<p class="muted">
+  {{ module.code }} — {{ module.title_en }} · unit {{ unit.position }} ·
+  v{{ unit.version }} <span class="tag {{ unit.status }}">{{ unit.status }}</span>
+</p>
+
+{% if unit.status == 'in_review' %}
+  <div class="flash">{{ icon('clock', 18) }}<span>
+    A version of this unit is already with the TWG. Saving again replaces your
+    pending submission.</span></div>
+{% endif %}
+
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <section class="card">
+    <h2>Title</h2>
+    <div class="lang-split">
+      <label>Kinyarwanda
+        <input name="title_rw" value="{{ (form.title_rw if form else unit.title_rw)|e }}" required>
+      </label>
+      <label>English source script
+        <input name="title_en" value="{{ (form.title_en if form else unit.title_en)|e }}" required>
+      </label>
+    </div>
+  </section>
+
+  {% for s in screens %}
+    <section class="card">
+      <h2>Screen {{ s.position }}</h2>
+      <div class="lang-split">
+        <label>Kinyarwanda
+          <textarea name="s{{ s.id }}_rw" rows="4" required>{{ (form['s' ~ s.id ~ '_rw'] if form else s.text_rw)|e }}</textarea>
+        </label>
+        <label>English source script
+          <textarea name="s{{ s.id }}_en" rows="4" required>{{ (form['s' ~ s.id ~ '_en'] if form else s.text_en)|e }}</textarea>
+        </label>
+      </div>
+      <p class="muted">Narration: {{ s.narration_en }}</p>
+    </section>
+  {% endfor %}
+
+  <section class="card">
+    <label>Note for the TWG (optional)
+      <input name="note" maxlength="300" value="{{ (form.note if form else '')|e }}"
+             placeholder="What changed and why">
+    </label>
+    <button class="big">{{ icon('send') }} Send to the One Health TWG</button>
+    <p class="muted">
+      Nothing reaches a CHW until the TWG approves this exact version.
+    </p>
+  </section>
+</form>
+
+<a class="btn quiet small" href="{{ url_for('studio_versions', unit_id=unit.id) }}">Version history</a>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Pilot feedback{% endblock %}
+{% block content %}
+{# FR 11.2 — maintainers link a feedback item to the change it caused. The
+   revision log is what Deliverable 4 (pilot report and revised package) is
+   written from, so it lives in the tool rather than in someone's notebook. #}
+<h1>{{ icon('list', 24) }} Pilot feedback</h1>
+
+<section class="card">
+  <h2>Add to the revision log</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Feedback id (optional)
+      <input name="feedback_id" inputmode="numeric" placeholder="e.g. 12">
+    </label>
+    <label>Unit id (optional)
+      <input name="unit_id" inputmode="numeric" placeholder="e.g. 4">
+    </label>
+    <label>What changed and why
+      <textarea name="note" rows="3" required maxlength="500"></textarea>
+    </label>
+    <button>{{ icon('plus', 18) }} Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Feedback from CHWs</h2>
+  <div class="scroll-x">
+    <table>
+      <thead><tr><th>#</th><th>Module</th><th>Unit</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for f in items %}
+          <tr>
+            <td class="muted">{{ f.id }}</td>
+            <td>{{ f.code }}</td>
+            <td>{{ f.title_en }}</td>
+            <td>
+              <span class="tag {{ 'pass' if f.rating == 3 else ('in_review' if f.rating == 2 else 'fail') }}">
+                {{ {3: 'Easy', 2: 'OK', 1: 'Hard'}.get(f.rating, f.rating) }}</span>
+            </td>
+            <td>{{ f.comment or '—' }}</td>
+            <td class="muted">{{ f.at[:10] }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6"><p class="muted">No feedback yet.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Revision log</h2>
+  {% for r in revisions %}
+    <div class="row">
+      <div class="grow">
+        <strong>{{ r.note }}</strong>
+        <div class="muted">
+          {{ r.at[:10] }}{% if r.full_name %} · {{ r.full_name }}{% endif %}
+          {% if r.feedback_id %} · feedback #{{ r.feedback_id }}{% endif %}
+          {% if r.unit_id %} · unit {{ r.unit_id }}{% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">Nothing logged yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

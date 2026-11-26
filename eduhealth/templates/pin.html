@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block content %}
+{# FR 1.2 — after one online sign-in, this is the only screen a CHW sees to get
+   back in. With no connection the offline shell renders the same screen and
+   checks the PIN against the verifier held in IndexedDB. #}
+<section class="card narrow center">
+  <h1>{{ icon('lock', 24) }} {{ t('sign_in_pin') }}</h1>
+  <p class="muted">{{ user.full_name }}</p>
+
+  {% if error %}<div class="flash error">{{ icon('alert', 18) }}<span>{{ error }}</span></div>{% endif %}
+
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ t('pin') }}
+      <input type="password" name="pin" inputmode="numeric" pattern="[0-9]*"
+             maxlength="6" autocomplete="current-password" required autofocus
+             style="font-size:1.6rem;text-align:center;letter-spacing:.5em">
+    </label>
+    <button class="big">{{ icon('arrow-right') }} {{ t('sign_in') }}</button>
+  </form>
+
+  <a class="btn quiet small" href="{{ url_for('login') }}">{{ t('username') }} / {{ t('password') }}</a>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{# Offline application shell.
+
+   The service worker precaches this page and serves it for any navigation it
+   cannot reach the server for. It deliberately renders no user-specific markup:
+   everything below the app bar is rebuilt by shell.js from IndexedDB, so a copy
+   cached while one CHW was signed in can never leak into another's session.
+
+   It uses the same stylesheet and the same class names as the server templates,
+   so a CHW cannot tell which one they are looking at — which is the point: with
+   no connection, the app is not degraded, it is simply the app. #}
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e6b61">
+  <title>EduHealth Rwanda</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app" id="shell-app">
+  <header class="top">
+    <a class="brand" id="shell-brand" href="/">EduHealth</a>
+    <nav></nav>
+  </header>
+
+  <main id="shell-main">
+    <p class="muted">…</p>
+  </main>
+
+  <nav class="bottom" id="shell-bottom" hidden></nav>
+</div>
+
+<script id="shell-config" type="application/json">{{ config_json|safe }}</script>
+<script src="{{ url_for('static', filename='js/db.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shell.js') }}"></script>
+</body>
+</html>

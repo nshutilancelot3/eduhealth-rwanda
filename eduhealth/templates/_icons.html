@@ -1,0 +1,71 @@
+{# Inline SVG only: no icon font, no network, identical offline.
+
+   `icon` is the interface icon set. The SRS asks for a consistent icon set
+   rather than emoji, paired with short labels (SRS 3.1).
+
+   `art` is the illustration shown at the top of a learning screen. These are
+   flat, two-colour and drawn in code because a bitmap for every screen would
+   blow the per-unit size budget on a low-bandwidth download (NFR 3). #}
+
+{% set ICONS = {
+  'learn':      '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7.5h7"/>',
+  'aid':        '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/>',
+  'practice':   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/>',
+  'me':         '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  'shield':     '<path d="M12 3 20 6v6c0 5-3.4 8.1-8 9-4.6-.9-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  'alert':      '<path d="M12 3 2 20h20z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/>',
+  'play':       '<path d="M7 4.5v15l13-7.5z"/>',
+  'pause':      '<path d="M8 4.5h3.5v15H8z"/><path d="M14.5 4.5H18v15h-3.5z"/>',
+  'replay':     '<path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/>',
+  'text':       '<path d="M4 6h16"/><path d="M4 11h16"/><path d="M4 16h10"/>',
+  'check':      '<path d="m4 12.5 5 5L20 6.5"/>',
+  'x':          '<path d="M5 5l14 14"/><path d="M19 5 5 19"/>',
+  'arrow-left': '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  'arrow-right':'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  'download':   '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>',
+  'phone':      '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  'users':      '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.6 3.6 0 0 1 0 6.8"/><path d="M21.5 20a6.5 6.5 0 0 0-3.8-5.9"/>',
+  'chart':      '<path d="M3 3v18h18"/><path d="M7.5 16v-4"/><path d="M12 16V8"/><path d="M16.5 16v-6"/>',
+  'list':       '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/>',
+  'edit':       '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  'globe':      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+  'print':      '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="7" rx="2"/><path d="M6 14h12v7H6z"/>',
+  'award':      '<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+  'send':       '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  'sync':       '<path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18 2.5v4h-4"/><path d="M6 21.5v-4h4"/>',
+  'wifi-off':   '<path d="m2 2 20 20"/><path d="M8.6 16.6a5 5 0 0 1 6.8 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.2-1.6"/><path d="M12 20h.01"/>',
+  'plus':       '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  'clock':      '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  'lock':       '<rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  'search':     '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+} %}
+
+{% macro icon(name, size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">{{ ICONS.get(name, ICONS['learn'])|safe }}</svg>
+{%- endmacro %}
+
+{# Illustrations. Colour follows the One Health meaning: blue for people,
+   amber for animals, green for the environment, teal for the system itself. #}
+{% set ART = {
+  'village':  '<rect x="6" y="54" width="30" height="30" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M4 54 21 40l17 14" fill="none" stroke="#0e6b61" stroke-width="2.5"/><rect x="17" y="66" width="8" height="18" fill="#0e6b61"/><rect x="62" y="48" width="32" height="36" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M60 48 78 34l18 14" fill="none" stroke="#0e6b61" stroke-width="2.5"/><rect x="74" y="64" width="8" height="20" fill="#0e6b61"/><path d="M0 84h120" stroke="#3d7a3a" stroke-width="3"/><circle cx="106" cy="26" r="10" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5"/>',
+  'animals':  '<ellipse cx="44" cy="52" rx="26" ry="17" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5"/><path d="M26 66v14M40 68v12M50 68v12M62 64v16" stroke="#a35b00" stroke-width="2.5" stroke-linecap="round"/><circle cx="76" cy="36" r="12" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5"/><path d="M68 27l-4-8M86 27l4-8" stroke="#a35b00" stroke-width="2.5" stroke-linecap="round"/><circle cx="72" cy="35" r="2" fill="#a35b00"/><circle cx="81" cy="35" r="2" fill="#a35b00"/><path d="M0 84h120" stroke="#3d7a3a" stroke-width="3"/>',
+  'report':   '<rect x="24" y="12" width="60" height="72" rx="5" fill="#fff" stroke="#0e6b61" stroke-width="2.5"/><path d="M36 30h36M36 42h36M36 54h24" stroke="#0e6b61" stroke-width="2.5" stroke-linecap="round"/><circle cx="86" cy="66" r="17" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="m79 66 5 5 10-10" stroke="#0e6b61" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'phone':    '<rect x="38" y="10" width="44" height="76" rx="7" fill="#fff" stroke="#0e6b61" stroke-width="2.5"/><rect x="45" y="20" width="30" height="48" rx="2" fill="#e3f2ef"/><circle cx="60" cy="77" r="4" fill="#0e6b61"/><path d="M90 30c6 6 6 18 0 24M98 22c11 11 11 31 0 42" stroke="#a35b00" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  'handwash': '<path d="M38 70V42a6 6 0 0 1 12 0v18" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M50 60V36a6 6 0 0 1 12 0v24" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M62 60V40a6 6 0 0 1 12 0v30c0 8-7 14-18 14s-18-6-18-14" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M30 20c0 4-3 5-3 9M44 14c0 4-3 5-3 9M78 20c0 4-3 5-3 9" stroke="#1c5fa8" stroke-width="2.5" stroke-linecap="round"/>',
+  'gloves':   '<path d="M40 82V40a7 7 0 0 1 14 0v10M54 50V34a7 7 0 0 1 14 0v16M68 50V40a7 7 0 0 1 12 0v34a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M38 60h44" stroke="#0e6b61" stroke-width="2.5" stroke-dasharray="4 4"/>',
+  'water':    '<path d="M60 14c14 18 22 30 22 40a22 22 0 1 1-44 0c0-10 8-22 22-40z" fill="#e3f2ef" stroke="#1c5fa8" stroke-width="2.5"/><path d="M52 54c0 8 4 12 10 13" stroke="#1c5fa8" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 80c8-5 14 5 22 0s14 5 22 0 14 5 22 0 14 5 22 0" stroke="#1c5fa8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  'alert':    '<path d="M60 14 98 80H22z" fill="#fdecea" stroke="#b3261e" stroke-width="3" stroke-linejoin="round"/><path d="M60 38v22" stroke="#b3261e" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="69" r="3" fill="#b3261e"/>',
+  'people':   '<circle cx="34" cy="32" r="11" fill="#e3f2ef" stroke="#1c5fa8" stroke-width="2.5"/><path d="M14 80a20 20 0 0 1 40 0z" fill="#e3f2ef" stroke="#1c5fa8" stroke-width="2.5"/><circle cx="82" cy="36" r="10" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M64 80a18 18 0 0 1 36 0z" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/>',
+  'market':   '<path d="M14 36h92l-8-18H22z" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 36v46h76V36" fill="#fff" stroke="#a35b00" stroke-width="2.5"/><path d="M38 82V58h18v24" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5"/><circle cx="76" cy="58" r="7" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/>',
+  'clinic':   '<rect x="24" y="26" width="72" height="58" fill="#fff" stroke="#0e6b61" stroke-width="2.5"/><path d="M60 38v22M49 49h22" stroke="#b3261e" stroke-width="5" stroke-linecap="round"/><path d="M20 26h80" stroke="#0e6b61" stroke-width="3"/><rect x="52" y="68" width="16" height="16" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/>',
+  'bat':      '<path d="M60 40c-6-10-18-16-30-14 4 4 5 9 4 14-6-2-12 0-16 4 10 2 16 8 18 16 8-6 16-8 24-8" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 40c6-10 18-16 30-14-4 4-5 9-4 14 6-2 12 0 16 4-10 2-16 8-18 16-8-6-16-8-24-8" fill="#fff2dc" stroke="#a35b00" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="60" cy="52" rx="8" ry="14" fill="#a35b00"/><path d="m54 38-3-8M66 38l3-8" stroke="#a35b00" stroke-width="2.5" stroke-linecap="round"/>',
+  'burial':   '<path d="M20 84h80" stroke="#3d7a3a" stroke-width="3"/><path d="M42 84V44a18 18 0 0 1 36 0v40z" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M60 24v12M52 30h16" stroke="#0e6b61" stroke-width="3" stroke-linecap="round"/><path d="M30 68c6 0 6 6 12 6M78 68c6 0 6 6 12 6" stroke="#3d7a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  'meeting':  '<circle cx="60" cy="24" r="10" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><path d="M44 54a16 16 0 0 1 32 0z" fill="#e3f2ef" stroke="#0e6b61" stroke-width="2.5"/><circle cx="24" cy="54" r="9" fill="#fff" stroke="#1c5fa8" stroke-width="2.5"/><path d="M10 82a14 14 0 0 1 28 0z" fill="#fff" stroke="#1c5fa8" stroke-width="2.5"/><circle cx="96" cy="54" r="9" fill="#fff" stroke="#a35b00" stroke-width="2.5"/><path d="M82 82a14 14 0 0 1 28 0z" fill="#fff" stroke="#a35b00" stroke-width="2.5"/>',
+} %}
+
+{% macro art(name) -%}
+<svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-hidden="true">{{ ART.get(name, ART['village'])|safe }}</svg>
+{%- endmacro %}

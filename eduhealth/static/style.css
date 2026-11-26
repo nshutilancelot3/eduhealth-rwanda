@@ -1,0 +1,435 @@
+/* EduHealth Rwanda — one stylesheet, phone first.
+ *
+ * Built for a low-end Android phone held in one hand between household visits:
+ * no web fonts, no animation beyond a single progress transition, no layout
+ * that needs a wide screen. Everything is sized from the thumb up — 52px is the
+ * smallest a learner ever has to hit (NFR 4).
+ *
+ * The palette carries meaning rather than decoration. Teal is EduHealth itself.
+ * The three One Health domains each keep one colour wherever they appear, so a
+ * CHW who cannot read quickly still sees whether a screen is about people,
+ * animals or the environment. Amber always means "attention", red always means
+ * danger and the no-touch rule — never anything else (SRS 3.1).
+ */
+:root {
+  --teal:        #0e6b61;
+  --teal-dark:   #0a4f47;
+  --teal-soft:   #e3f2ef;
+  --teal-line:   #9ccec5;
+
+  --human:       #1c5fa8;
+  --animal:      #a35b00;
+  --environment: #3d7a3a;
+
+  --amber:       #8a5200;
+  --amber-soft:  #fff2dc;
+  --red:         #b3261e;
+  --red-soft:    #fdecea;
+
+  --ink:    #13211f;
+  --muted:  #5a6b67;
+  --bg:     #f2f5f4;
+  --card:   #ffffff;
+  --line:   #dce5e2;
+
+  --radius: 14px;
+  --tap: 52px;
+  --shadow: 0 1px 2px rgba(19, 33, 31, .06), 0 2px 10px rgba(19, 33, 31, .04);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(14, 107, 97, .12); }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-wrap: break-word;
+}
+
+/* The whole app sits in a phone-width column. On a laptop it stays a phone,
+   which is the device the content was written for — except the console, studio
+   and admin screens, which the SRS says are also used in a desktop browser. */
+.app { max-width: 560px; margin: 0 auto; background: var(--bg); min-height: 100vh; }
+.app.wide { max-width: 1040px; }
+
+h1 { font-size: 1.45rem; line-height: 1.3; margin: 4px 0 14px; }
+h2 { font-size: 1.12rem; margin: 0 0 10px; }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+p  { margin: 0 0 12px; }
+a  { color: var(--teal); }
+
+/* ------------------------------------------------------------- app bar */
+
+.top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px;
+  background: var(--teal); color: #fff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem;
+  letter-spacing: -.01em;
+}
+.brand small { display: block; font-weight: 500; font-size: .68rem; opacity: .85; letter-spacing: 0; }
+.top nav { display: flex; align-items: center; gap: 6px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 6px 12px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .14); color: #fff;
+  font: inherit; font-size: .85rem; text-decoration: none; cursor: pointer;
+  white-space: nowrap;
+}
+.pill:active { background: rgba(255, 255, 255, .26); }
+
+/* Connection and sync indicator, injected by sync.js (FR 8.5). */
+.netpill {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 40px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .14); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .35);
+  font-size: .8rem; font-weight: 600; white-space: nowrap;
+}
+.netdot { width: 9px; height: 9px; border-radius: 50%; background: #7fe3c4; flex: none; }
+.netpill[data-state="offline"] { background: rgba(0, 0, 0, .28); border-color: rgba(255, 255, 255, .5); }
+.netpill[data-state="offline"] .netdot { background: #ffcf7a; }
+.netpill[data-state="syncing"] .netdot { background: #fff; }
+.netbadge {
+  background: #fff; color: var(--teal); border-radius: 999px;
+  padding: 0 7px; font-size: .72rem; font-weight: 700; line-height: 1.6;
+}
+.netbadge[hidden] { display: none; }
+
+main { padding: 16px 14px 96px; }
+.app.wide main { padding-bottom: 32px; }
+
+/* --------------------------------------------------------- bottom nav */
+/* Four destinations, thumb height, labels always visible — a CHW should reach
+   the next unfinished unit in at most two taps from launch (SRS 3.1). */
+
+.bottom {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  max-width: 560px; margin: 0 auto;
+  background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bottom a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 62px; padding: 8px 4px;
+  color: var(--muted); text-decoration: none; font-size: .72rem; font-weight: 600;
+  border-top: 3px solid transparent; margin-top: -1px;
+}
+.bottom a.on { color: var(--teal); border-top-color: var(--teal); background: var(--teal-soft); }
+
+/* Tabs for the console, studio and admin screens, which are used on a desktop
+   browser as well as a phone. */
+.tabs {
+  display: flex; gap: 2px; overflow-x: auto;
+  background: var(--card); border-bottom: 1px solid var(--line); padding: 0 10px;
+}
+.tabs a {
+  padding: 13px 14px; white-space: nowrap; text-decoration: none;
+  color: var(--muted); font-weight: 600; font-size: .92rem;
+  border-bottom: 3px solid transparent;
+}
+.tabs a.on { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* ------------------------------------------------------------ surfaces */
+
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card.flush { padding: 0; overflow: hidden; }
+.narrow { max-width: 400px; margin: 32px auto; }
+.muted { color: var(--muted); font-size: .92rem; }
+.center { text-align: center; }
+
+.flash {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 12px 14px; border-radius: 10px; margin-bottom: 12px;
+  background: var(--amber-soft); color: var(--amber); font-size: .95rem;
+  border: 1px solid rgba(138, 82, 0, .18);
+}
+.flash.error { background: var(--red-soft); color: var(--red); border-color: rgba(179, 38, 30, .2); }
+.flash.ok { background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal-line); }
+.flash .icon { flex: none; margin-top: 2px; }
+
+/* The no-touch rule and anything that can get a CHW hurt. Deliberately the
+   loudest thing on the screen (Safety Requirements). */
+.danger-note {
+  border-left: 6px solid var(--red); background: var(--red-soft); color: var(--red);
+  padding: 14px; border-radius: 10px; margin-bottom: 14px; font-weight: 600;
+}
+
+/* The permanent "this is practice" label. It must never be mistaken for real
+   reporting, so it is fixed to the top of every simulator screen (FR 7.3). */
+.practice-flag {
+  position: sticky; top: 56px; z-index: 10;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--amber); color: #fff;
+  padding: 9px 14px; margin: -16px -14px 14px;
+  font-size: .82rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------- controls */
+
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tap); padding: 12px 18px;
+  background: var(--teal); color: #fff; border: 0; border-radius: 12px;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+button:active, .btn:active { background: var(--teal-dark); }
+.btn.big, button.big { width: 100%; min-height: 60px; font-size: 1.06rem; margin: 6px 0 12px; }
+.btn.small, button.small { min-height: 42px; padding: 8px 14px; font-size: .88rem; border-radius: 10px; }
+.btn.ghost, button.ghost { background: #fff; color: var(--teal); border: 1.5px solid var(--teal); }
+.btn.ghost:active, button.ghost:active { background: var(--teal-soft); }
+.btn.danger, button.danger { background: var(--red); }
+.btn.quiet, button.quiet { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn[disabled], button[disabled] { opacity: .5; pointer-events: none; }
+.inline { display: inline; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+label { display: block; font-weight: 600; margin-bottom: 14px; font-size: .95rem; }
+input, select, textarea {
+  display: block; width: 100%; margin-top: 5px; padding: 13px;
+  font: inherit; min-height: var(--tap);
+  border: 1.5px solid #b7c4c0; border-radius: 10px; background: #fff; color: var(--ink);
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--teal); outline-offset: -1px; border-color: var(--teal);
+}
+textarea { min-height: 110px; resize: vertical; }
+input[type=radio], input[type=checkbox] {
+  width: 26px; height: 26px; min-height: 0; margin: 0; flex: none; accent-color: var(--teal);
+}
+fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+legend { font-weight: 700; font-size: 1.02rem; padding: 0; margin-bottom: 10px; }
+
+/* One answer per row, whole row tappable. */
+.choice {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 58px; padding: 12px 14px; margin-bottom: 9px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: #fff;
+  font-weight: 500; cursor: pointer;
+}
+.choice:has(input:checked) { border-color: var(--teal); background: var(--teal-soft); }
+.choice b { color: var(--muted); font-size: .85rem; }
+.choice:has(input:checked) b { color: var(--teal); }
+
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 54px; }
+.pw-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 46px; min-height: 46px; padding: 0;
+  background: none; border: 0; color: var(--muted); border-radius: 8px;
+}
+.pw-toggle:active { background: var(--teal-soft); }
+
+/* ---------------------------------------------------------- module cards */
+
+.modules { display: grid; gap: 14px; }
+.module-card {
+  display: flex; gap: 14px; align-items: center;
+  padding: 16px; background: var(--card); border: 1px solid var(--line);
+  border-left: 6px solid var(--teal); border-radius: var(--radius);
+  text-decoration: none; color: var(--ink); box-shadow: var(--shadow);
+}
+.module-card[data-state="done"] { border-left-color: var(--environment); }
+.module-card[data-state="in_progress"] { border-left-color: var(--amber); }
+.module-card[data-state="not_started"] { border-left-color: var(--line); }
+.module-card .body { flex: 1; min-width: 0; }
+.module-card .code {
+  display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 3px;
+}
+.module-card strong { display: block; font-size: 1.04rem; line-height: 1.35; margin-bottom: 5px; }
+
+/* Progress ring (SRS 3.1). An SVG rather than an image: it scales, it needs no
+   download, and it renders the same offline. */
+.ring { flex: none; width: 54px; height: 54px; position: relative; }
+.ring svg { transform: rotate(-90deg); display: block; }
+.ring .track { stroke: var(--line); }
+.ring .fill { stroke: var(--teal); stroke-linecap: round; transition: stroke-dasharray .3s ease; }
+.ring[data-state="done"] .fill { stroke: var(--environment); }
+.ring[data-state="in_progress"] .fill { stroke: var(--amber); }
+.ring span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: .74rem; font-weight: 700; color: var(--muted);
+}
+
+/* Status wording uses one colour each, everywhere (SRS 3.1). */
+.status { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; font-weight: 600; }
+.status.done { color: var(--environment); }
+.status.in_progress { color: var(--amber); }
+.status.not_started { color: var(--muted); }
+
+.tag {
+  display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .03em;
+  padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+}
+.tag.pending { background: var(--amber-soft); color: var(--amber); }
+.tag.synced { background: var(--teal-soft); color: var(--teal-dark); }
+.tag.pass { background: #e7f3e6; color: var(--environment); }
+.tag.fail { background: var(--red-soft); color: var(--red); }
+.tag.draft { background: #eceff1; color: var(--muted); }
+.tag.in_review { background: var(--amber-soft); color: var(--amber); }
+.tag.published { background: var(--teal-soft); color: var(--teal-dark); }
+
+/* ------------------------------------------------------------ unit list */
+
+.unit-list { list-style: none; margin: 0; padding: 0; }
+.unit-list li { border-bottom: 1px solid var(--line); }
+.unit-list li:last-child { border-bottom: 0; }
+.unit-row {
+  display: flex; align-items: center; gap: 13px;
+  padding: 15px 16px; text-decoration: none; color: var(--ink); min-height: 66px;
+}
+.unit-row .num {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--muted); font-size: .85rem; font-weight: 700;
+  border: 1.5px solid var(--line);
+}
+.unit-row[data-state="done"] .num { background: var(--environment); border-color: var(--environment); color: #fff; }
+.unit-row[data-state="in_progress"] .num { background: var(--amber); border-color: var(--amber); color: #fff; }
+.unit-row .body { flex: 1; min-width: 0; }
+.unit-row .body strong { display: block; font-size: .98rem; font-weight: 600; }
+.unit-row.test { background: var(--teal-soft); }
+.unit-row.locked { opacity: .55; }
+
+/* ---------------------------------------------------------- unit player */
+
+.player { padding: 0; overflow: hidden; }
+.player .art {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal-soft); padding: 22px; border-bottom: 1px solid var(--teal-line);
+}
+.player .art svg { width: 100%; max-width: 230px; height: auto; }
+.player .body { padding: 18px 16px; }
+.player .body p { font-size: 1.12rem; line-height: 1.6; margin: 0; }
+
+.player-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-top: 1px solid var(--line); background: #fafcfb;
+}
+.player-bar .spacer { flex: 1; }
+.audio-btn {
+  width: 54px; height: 54px; min-height: 54px; padding: 0; border-radius: 50%;
+  flex: none; background: var(--teal);
+}
+
+.steps { display: flex; gap: 5px; padding: 12px 16px 0; }
+.steps i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.steps i.on { background: var(--teal); }
+
+/* ------------------------------------------------------------- results */
+
+.score-card { text-align: center; padding: 24px 16px; }
+.score-card .big-score { font-size: 3.1rem; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+.score-card.pass { background: #eef7ed; border-color: var(--environment); color: var(--environment); }
+.score-card.fail { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+.score-card .pct { font-size: 1.15rem; font-weight: 700; }
+
+.review { border-left: 6px solid var(--line); }
+.review.ok { border-left-color: var(--environment); }
+.review.bad { border-left-color: var(--red); }
+.review strong { display: block; margin-bottom: 7px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 13px 8px; text-align: center; color: var(--muted); font-size: .76rem; font-weight: 600;
+}
+.stat span { display: block; font-size: 1.6rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
+
+.bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; min-width: 70px; flex: 1; }
+.bar div { height: 100%; background: var(--teal); }
+.bar.pass div { background: var(--environment); }
+.bar.fail div { background: var(--amber); }
+
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.row:last-child { border-bottom: 0; }
+.row .grow { flex: 1; min-width: 0; }
+
+/* -------------------------------------------------------------- tables */
+/* Tables are console and studio furniture. On a phone they scroll sideways in
+   their own box rather than squeezing the page (NFR 6). */
+
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+tr.off td { color: #9aa; text-decoration: line-through; }
+tr.flagged td { background: var(--red-soft); }
+
+/* --------------------------------------------------------- certificate */
+
+.certificate {
+  border: 2px solid var(--teal); border-radius: var(--radius);
+  padding: 26px 20px; text-align: center; background: #fff;
+}
+.certificate .seal {
+  width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 50%;
+  background: var(--teal-soft); color: var(--teal);
+  display: flex; align-items: center; justify-content: center; border: 2px solid var(--teal-line);
+}
+.certificate h1 { font-size: 1.2rem; margin-bottom: 4px; }
+.certificate .name { font-size: 1.5rem; font-weight: 800; margin: 14px 0 4px; }
+.certificate .serial {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .82rem; color: var(--muted); letter-spacing: .04em; margin-top: 16px;
+}
+
+/* ---------------------------------------------------------- job aid A4 */
+
+.aid-body {
+  white-space: pre-wrap;
+  font: 15px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Job aids print as A4 and are sized to be laminated (FR 6.2, SRS 3.2). */
+@page { size: A4; margin: 14mm; }
+@media print {
+  .top, .bottom, .tabs, .no-print, .flash { display: none !important; }
+  body { background: #fff; font-size: 12pt; }
+  .app, .app.wide { max-width: none; }
+  main { padding: 0; }
+  .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
+  .aid-body { font-size: 11.5pt; }
+  .print-head { border-bottom: 2.5pt solid #000; margin-bottom: 8mm; padding-bottom: 3mm; }
+  a { color: #000; text-decoration: none; }
+}
+
+/* --------------------------------------------------------------- misc */
+
+.icon { flex: none; vertical-align: -.18em; }
+.foot {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  color: var(--muted); font-size: .8rem; padding: 18px 14px 26px; text-align: center;
+}
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.lang-split { display: grid; grid-template-columns: 1fr; gap: 10px; }
+
+@media (min-width: 720px) {
+  .grid2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .lang-split { grid-template-columns: 1fr 1fr; }
+  .app.wide main { padding: 22px; }
+}
+
+/* Honour a reduced-motion preference; there is almost nothing to turn off. */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

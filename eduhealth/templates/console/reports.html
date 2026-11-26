@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{# FR 9.3 — district and pilot reports comparing pre-test and post-test by
+   module and district. This is the evidence Deliverable 4 is judged on, so the
+   gain column is the one that matters, not the raw post-test average. #}
+<h1>{{ icon('chart', 24) }} Pilot report</h1>
+
+<div class="stats">
+  <div class="stat"><span>{{ totals.chws }}</span>CHWs</div>
+  <div class="stat"><span>{{ totals.certificates }}</span>Certificates</div>
+  <div class="stat"><span>{{ totals.checklists }}</span>Checklists complete</div>
+</div>
+
+<section class="card">
+  <h2>By module</h2>
+  <div class="scroll-x">
+    <table>
+      <thead>
+        <tr><th>Module</th><th>Pre n</th><th>Pre avg</th><th>Post n</th><th>Post avg</th>
+            <th>Gain</th><th>Passed</th><th>Certs</th></tr>
+      </thead>
+      <tbody>
+        {% for r in per_module %}
+          <tr>
+            <td><strong>{{ r.module.code }}</strong>
+              <div class="muted">{{ r.module.title_en }}</div></td>
+            <td>{{ r.pre_n }}</td>
+            <td>{{ (r.pre_avg ~ '%') if r.pre_avg is not none else '—' }}</td>
+            <td>{{ r.post_n }}</td>
+            <td>{{ (r.post_avg ~ '%') if r.post_avg is not none else '—' }}</td>
+            <td>
+              {% if r.gain is not none %}
+                <span class="tag {{ 'pass' if r.gain > 0 else 'fail' }}">
+                  {{ '+' if r.gain > 0 }}{{ r.gain }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ r.passes }}</td>
+            <td>{{ r.certificates }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>By district</h2>
+  <div class="scroll-x">
+    <table>
+      <thead><tr><th>District</th><th>CHWs</th><th>Pre avg</th><th>Post avg</th><th>Gain</th></tr></thead>
+      <tbody>
+        {% for d in by_district %}
+          {% set pre = d.pre_avg|round|int if d.pre_avg is not none else None %}
+          {% set post = d.post_avg|round|int if d.post_avg is not none else None %}
+          <tr>
+            <td><strong>{{ d.district or '—' }}</strong></td>
+            <td>{{ d.chws }}</td>
+            <td>{{ (pre ~ '%') if pre is not none else '—' }}</td>
+            <td>{{ (post ~ '%') if post is not none else '—' }}</td>
+            <td>{% if pre is not none and post is not none %}
+                  <span class="tag {{ 'pass' if post > pre else 'fail' }}">{{ '+' if post > pre }}{{ post - pre }}</span>
+                {% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Exports</h2>
+  <p class="muted">
+    The CSV is anonymised — a pseudonymous reference and the district, never a
+    name — because pilot data is used only for this consultancy and is handled
+    under Law No. 058/2021.
+  </p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('console_reports_csv') }}">{{ icon('download') }} CSV for Pact and RBC</a>
+    <a class="btn ghost" href="{{ url_for('console_reports_print') }}" target="_blank" rel="noopener">
+      {{ icon('print') }} Printable report</a>
+  </div>
+  {% if totals.pending %}
+    <div class="flash">{{ icon('sync', 18) }}<span>
+      {{ totals.pending }} record(s) are still marked pending sync; the figures
+      above will move as phones reach a connection.</span></div>
+  {% endif %}
+</section>
+{% endblock %}

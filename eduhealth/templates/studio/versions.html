@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}History · {{ unit.title_en }}{% endblock %}
+{% block content %}
+{# FR 10.3 — every version is kept, so a published unit can always be traced
+   back to the exact text the TWG approved. #}
+<a class="btn ghost small" href="{{ url_for('studio') }}">{{ icon('arrow-left', 16) }} Content Studio</a>
+
+<h1>Version history</h1>
+<p class="muted">{{ unit.title_en }} · currently v{{ unit.version }}
+  <span class="tag {{ unit.status }}">{{ unit.status }}</span></p>
+
+<section class="card">
+  {% for v in versions %}
+    <div class="row">
+      <div class="grow">
+        <strong>v{{ v.version }}</strong>
+        <span class="tag {{ v.status }}">{{ v.status }}</span>
+        <div class="muted">
+          {{ v.at[:16]|replace('T', ' ') }}
+          {% if v.full_name %}· {{ v.full_name }}{% endif %}
+          {% if v.note %}<br>“{{ v.note }}”{% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">No versions recorded.</p>
+  {% endfor %}
+</section>
+{% endblock %}
